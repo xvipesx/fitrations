@@ -1,33 +1,22 @@
-import React from "react"
+import { useState } from "react"
 import api from "../api.js"
 
 
 
 function DisplaySettings ( {onJournalClear} ) {
+   
+    // Variables and file handling specifically for the Database Restore function
+    const [selectedDBRestoreFile, setSelectedDBRestoreFile] = useState(null);
+    const onFileChange = (event) => {
+		setSelectedDBRestoreFile(event.target.files[0]);
+        console.log(event.target.files[0]) // TEMP DEV: Accurately posts the information of the selected file into the web console
+	    };
 
-    // Submit request to clear the entire journal. This isn't just for the day, but the entire table in the database.
-    const handleJournalClear = async () => {
-        try {
-            const response = await api.delete('/clear_journal')
-            onJournalClear()
-            return(response)
-        }
-        catch (error) {
-            console.error("Failed to delete journal entry:", error)
-        }
-    }
-    // Clear the entire food database
-    const handleDBClear = async () => {
-        try {
-            const response = await api.delete('/clear_foods')
-            return(response)
-    }
-        catch (error) {
-            console.error('Failed to clear the entire food database:', error)
-        }
-    }
-
-    // Request the backend compress the database and return a zipped archive download
+/*
+Database Backup
+Process function allowing the user to backup their database. The database is stored locally within the container
+but also downloaded to the user in the form of a zip file. 
+*/
     const handleDBBackup = async () => {
         try {
             // First: Send a request to the backend API ensuring that the responseType is set to blob
@@ -62,6 +51,55 @@ function DisplaySettings ( {onJournalClear} ) {
             console.error('Failed to download the database:', error)
         }
     }
+/*
+Database Restore
+Requests the user to select a backup database file as a zip. The file is then uploaded, checked for integrity
+including the appropriate tables and data, and then placed as the current database file.
+*/
+    const handleDBRestore = async () => {
+        try {
+            // 'file' description used to identify object to backend API
+            const formData = new FormData();
+             formData.append(
+                 "file", 
+                 selectedDBRestoreFile,
+                 selectedDBRestoreFile.name
+             );
+            const response = await api.post('/restore_db', formData)
+            return(response)
+        }
+        catch (error) {
+            console.error('Failed to upload the backup:', error)
+        }
+    }
+/* 
+Clear the Journal
+Reach out to the journal clear API that clears the entire journal on request. 
+This isn't just a day clear, but the whole thing.
+*/
+    const handleJournalClear = async () => {
+        try {
+            const response = await api.delete('/clear_journal')
+            onJournalClear()
+            return(response)
+        }
+        catch (error) {
+            console.error("Failed to delete journal entry:", error)
+        }
+    }
+/* 
+Clear the Database
+Reach out to the database clear API that clears the entire database on request.
+*/
+    const handleDBClear = async () => {
+        try {
+            const response = await api.delete('/clear_foods')
+            return(response)
+    }
+        catch (error) {
+            console.error('Failed to clear the entire food database:', error)
+        }
+    }
 
     return (
     <div className="container-shell">
@@ -72,6 +110,16 @@ function DisplaySettings ( {onJournalClear} ) {
             <p className="hint">Download a copy of your database and save it locally.</p>
             <br/>
             <button type="button" className="button-add" onClick={() => handleDBBackup()}>Backup Database</button>
+        </div>
+        <hr/>
+        <div className="container-section">
+            <p><b>Database Restore</b></p>
+            <p className="hint">Restore a backup database file by selecting the zip file backup you wish to restore and clicking 'Restore Database' below.</p>
+            <br/>
+            <input className="hint" type="file" accept=".zip" onChange={onFileChange}></input>
+            <br/>
+            <br/>
+            <button type="button" className="button-add" onClick={() => handleDBRestore()}>Restore Database</button>
         </div>
         <hr/>
         <div className="container-section">
