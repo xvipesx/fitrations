@@ -3,6 +3,7 @@
 fitrations.db
 frontend/node_modules/
 NOTES.md
+backend/backups/
 
 # Build output
 dist/
