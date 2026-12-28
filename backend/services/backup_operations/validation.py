@@ -32,6 +32,7 @@ def verify_schema(file):
                     return f"Unexpected columns found: {unexpected}"
             else:
                 print(f"{table_name} schema verified successfully.")
+        return True
     except sqlite3.Error as error:
         print("The following error occurred -", error)
         return False

@@ -5,17 +5,17 @@ from utils import datetime_helpers
 from db.connection import BACKUP_DIR
 
 def compress(file):
-        timestamp = datetime_helpers.file_timestamp()
-        filename = f"FitRationsDB_{timestamp}.zip"
-        archive_path = os.path.join(BACKUP_DIR, filename)
-        os.makedirs(BACKUP_DIR, exist_ok=True)
-        with zipfile.ZipFile(archive_path, mode='x') as zip_file:
-            zip_file.write(file)
-        return archive_path
+    timestamp = datetime_helpers.file_timestamp()
+    filename = f"FitRationsDB_{timestamp}.zip"
+    archive_path = os.path.join(BACKUP_DIR, filename)
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    with zipfile.ZipFile(archive_path, mode='x') as zip_file:
+        zip_file.write(file)
+    return archive_path
 
 def verify_zip(file):
-        result = zipfile.is_zipfile(file)
-        return result
+    result = zipfile.is_zipfile(file)
+    return result
 
 def inspect(file):
     errors = []
@@ -35,3 +35,9 @@ def inspect(file):
     else:
         print(f"The following issues were found with the backup database: {errors}")
         return False
+
+def extract(dir, file):
+    print("Extracting file...")
+    with zipfile.ZipFile(file, "r") as zf:
+        zf.extractall(dir)
+        return True
